@@ -13,8 +13,12 @@ func New() *Store { return &Store{data: map[string]map[string]string{}} }
 func (s *Store) Put(ns, key, val string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	// BUG: 未确保 ns map 已初始化
-	s.data[ns][key] = val
+	m, ok := s.data[ns]
+	if !ok {
+		m = make(map[string]string)
+		s.data[ns] = m
+	}
+	m[key] = val
 }
 
 
